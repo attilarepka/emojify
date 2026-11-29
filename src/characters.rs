@@ -1,8 +1,12 @@
 use std::collections::HashMap;
+use std::sync::OnceLock;
 
+static CHARACTER_MAP: OnceLock<HashMap<&'static str, Vec<Vec<usize>>>> = OnceLock::new();
+
+#[rustfmt::skip]
 #[allow(clippy::too_many_lines)]
-pub fn map() -> HashMap<&'static str, Vec<Vec<usize>>> {
-    HashMap::from([
+pub fn map() -> &'static HashMap<&'static str, Vec<Vec<usize>>> {
+    CHARACTER_MAP.get_or_init(|| HashMap::from([
         (
             " ",
             vec![
@@ -1227,5 +1231,5 @@ pub fn map() -> HashMap<&'static str, Vec<Vec<usize>>> {
                 vec![0, 0, 0, 0, 0, 0, 0],
             ],
         ),
-    ])
+    ]))
 }
