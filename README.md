@@ -30,7 +30,7 @@ $ sudo dpkg -i emojify_0.1.3_amd64.deb
 ### Building
 
 emojify is written in Rust, so you'll need [Rust installation](https://www.rust-lang.org/) in order to compile it.
-emojify compiles with Rust 1.70.0 (stable) or newer. In general, it tracks
+emojify compiles with Rust 1.85.0 (stable) or newer. In general, it tracks
 the latest stable release of the Rust compiler.
 
 ```shell
@@ -44,19 +44,21 @@ $ cargo build --release
 emojify provides a command-line interface with the following options:
 
 ```shell
-Usage: emojify [OPTIONS] --space-width <SPACE_WIDTH>
+Usage: emojify [OPTIONS]
 
 Options:
   -i, --input <INPUT>
           Text to convert into an emoji representation
   -s, --space-width <SPACE_WIDTH>
           Width of spaces between emoji characters
+          [default: 1]
   -f, --foreground-emoji <FOREGROUND_EMOJI>
           Emoji used for the foreground (text)
   -b, --background-emoji <BACKGROUND_EMOJI>
           Emoji used for the background (empty spaces)
   -c, --character-spacing <CHARACTER_SPACING>
           Extra spacing between characters (in units of space_width)
+          [default: 1]
   -p, --print-output
           Print the generated emoji output to the console
   -h, --help

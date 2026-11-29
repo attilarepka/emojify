@@ -56,7 +56,7 @@ jobs:
     - name: build
       run: cargo build --release
     - name: zip up macos binaries
-      run: 'zip -j emojify_${{needs.quickcheck.outputs.version}}_macos.zip ./target/release/emojify ./target/release/emojify'
+      run: 'zip -j emojify_${{needs.quickcheck.outputs.version}}_macos.zip ./target/release/emojify'
     - name: upload macos artifact
       uses: actions/upload-artifact@v4
       with:
@@ -91,19 +91,7 @@ jobs:
       with:
         toml_path: .
         cmd: cargo build --release --target=x86_64-unknown-linux-musl
-    - name: upload daemon artifact
-      uses: actions/upload-artifact@v4
-      with:
-        name: amd64binaries
-        path: ./target/x86_64-unknown-linux-musl/release/emojify
-        overwrite: true
-    - name: upload emojify artifact
-      uses: actions/upload-artifact@v4
-      with:
-        name: amd64binaries
-        path: ./target/x86_64-unknown-linux-musl/release/emojify
-        overwrite: true
-    - run: 'zip -j amd64binaries.zip ./target/x86_64-unknown-linux-musl/release/emojify ./target/x86_64-unknown-linux-musl/release/emojify'
+    - run: 'zip -j amd64binaries.zip ./target/x86_64-unknown-linux-musl/release/emojify'
     - name: upload zip artifact
       uses: actions/upload-artifact@v4
       with:
@@ -115,51 +103,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: create release
-        id: create_release
-        uses: actions/create-release@v1
+      - uses: actions/download-artifact@v4
+      - name: create draft release and upload assets
+        uses: softprops/action-gh-release@v2
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # This token is provided by Actions, you do not need to create your own token
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           tag_name: '${{ needs.quickcheck.outputs.version }}'
-          release_name: Release ${{ needs.quickcheck.outputs.version }}
-          body: 'Change Me'
+          name: 'Release ${{ needs.quickcheck.outputs.version }}'
           draft: true
           prerelease: false
-      - uses: actions/download-artifact@v4
-      - name: upload amd64 deb release asset
-        uses: actions/upload-release-asset@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          upload_url: ${{ steps.create_release.outputs.upload_url }}
-          asset_path: ./amd64deb/emojify_${{needs.quickcheck.outputs.version}}_amd64.deb
-          asset_name: 'emojify_${{needs.quickcheck.outputs.version}}_amd64.deb'
-          asset_content_type: application/vnd.debian.binary-package
-      - name: upload macos release asset
-        uses: actions/upload-release-asset@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          upload_url: ${{ steps.create_release.outputs.upload_url }}
-          asset_path: ./macos/emojify_${{needs.quickcheck.outputs.version}}_macos.zip
-          asset_name: 'emojify_${{needs.quickcheck.outputs.version}}_macos.zip'
-          asset_content_type: application/zip
-      - name: upload windows release asset
-        uses: actions/upload-release-asset@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          upload_url: ${{ steps.create_release.outputs.upload_url }}
-          asset_path: ./windows/emojify_${{needs.quickcheck.outputs.version}}_windows.zip
-          asset_name: 'emojify_${{needs.quickcheck.outputs.version}}_windows.zip'
-          asset_content_type: application/zip
-      - name: upload amd64 static binary zip release asset
-        uses: actions/upload-release-asset@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          upload_url: ${{ steps.create_release.outputs.upload_url }}
-          asset_path: ./amd64binaries/amd64binaries.zip
-          asset_name: 'emojify_${{needs.quickcheck.outputs.version}}_linux_amd64_binaries.zip'
-          asset_content_type: application/zip
+          files: |
+            ./amd64deb/emojify_${{needs.quickcheck.outputs.version}}_amd64.deb
+            ./macos/emojify_${{needs.quickcheck.outputs.version}}_macos.zip
+            ./windows/emojify_${{needs.quickcheck.outputs.version}}_windows.zip
+            ./amd64binaries/amd64binaries.zip

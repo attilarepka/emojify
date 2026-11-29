@@ -2,8 +2,9 @@
 name = "emojify"
 version = "0.1.3"
 edition = "2024"
+rust-version = "1.85"
 description = "emojify text to clipboard"
-licence = "MIT"
+license = "MIT"
 authors = ["Attila Repka"]
 
 [package.metadata.deb]

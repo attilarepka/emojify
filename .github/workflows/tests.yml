@@ -1,6 +1,8 @@
 name: ci
 
 on:
+  push:
+    branches: [ "*" ]
   pull_request:
     branches: [ "master" ]
 
@@ -13,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v4
 
     - name: lint
       run: cargo fmt -- --check
@@ -26,3 +28,9 @@ jobs:
     
     - name: run tests
       run: cargo test --verbose
+
+    - name: install coverage tool
+      run: cargo install cargo-tarpaulin --locked
+
+    - name: test coverage
+      run: cargo tarpaulin --workspace --timeout 300 --fail-under 10 --out Xml
